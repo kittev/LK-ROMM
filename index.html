@@ -2,70 +2,51 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
-    <title>Lucky Room Wheel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Lucky Room</title>
     <style>
         :root {
-            --bg-primary: #121019;
-            --bg-secondary: #1F1B2E;
-            --text-main: #FFFFFF;
-            --text-muted: #A09BAE;
-            --accent-primary: #9D4EDD;
-            --accent-secondary: #00F5FF;
-            --accent-gold: #FFB703;
-            --accent-green: #2EC4B6;
-            --accent-red: #E63946;
+            --bg-color: #0b0c10;
+            --accent-primary: #8a2be2;
+            --accent-secondary: #ff007f;
+            --text-main: #ffffff;
+            --text-muted: #8c939e;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            -webkit-tap-highlight-color: transparent;
             user-select: none;
+            -webkit-user-select: none;
         }
 
         body {
-            background-color: var(--bg-primary);
+            background-color: var(--bg-color);
             color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
-            padding: 20px 16px;
+            justify-content: space-between;
+            padding: 20px 20px 40px 20px;
             overflow-x: hidden;
-            position: relative;
+            background: linear-gradient(135deg, #0b0c10 0%, #1c152a 50%, #0b0c10 100%);
         }
 
-        /* Ambient glowing background */
-        body::before {
-            content: '';
-            position: absolute;
-            top: 10%;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 300px;
-            height: 300px;
-            background: radial-gradient(circle, rgba(157, 78, 221, 0.15) 0%, rgba(30, 24, 46, 0) 70%);
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .header-stats {
+        .header {
             width: 100%;
             max-width: 400px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: var(--bg-secondary);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 999px;
-            padding: 8px 16px;
-            margin-bottom: 24px;
-            z-index: 1;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 16px;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .balance-container {
@@ -77,414 +58,269 @@
         .star-icon {
             width: 20px;
             height: 20px;
-            fill: var(--accent-gold);
+            background: gold;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
         }
 
-        .balance-val {
-            font-weight: 700;
-            font-size: 16px;
+        .balance-amount {
+            font-size: 18px;
+            font-weight: bold;
         }
 
-        .streak-container {
-            font-size: 13px;
+        .day-counter {
+            font-size: 14px;
             color: var(--text-muted);
-            background: rgba(255, 255, 255, 0.05);
-            padding: 4px 10px;
-            border-radius: 999px;
         }
 
-        .streak-val {
-            color: var(--text-main);
-            font-weight: 600;
-        }
-
-        /* Wheel Wrapper */
-        .wheel-wrapper {
-            position: relative;
-            width: 340px;
-            height: 340px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 1;
-        }
-
-        .wheel-glow {
-            position: absolute;
-            width: 330px;
-            height: 330px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(157, 78, 221, 0.4) 0%, transparent 70%);
-            filter: blur(15px);
-        }
-
-        .wheel-outer {
+        .wheel-container {
             position: relative;
             width: 320px;
             height: 320px;
-            border-radius: 50%;
-            border: 6px solid var(--accent-primary);
-            box-shadow: 0 0 25px rgba(157, 78, 221, 0.5), inset 0 0 20px rgba(0, 0, 0, 0.5);
-            overflow: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #0f0d14;
-        }
-
-        .wheel {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            transition: transform 5s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .wheel-sector {
-            position: absolute;
-            top: 0;
-            left: 50%;
-            width: 50%;
-            height: 50%;
-            transform-origin: 0% 100%;
-            display: flex;
-            justify-content: flex-start;
-            align-items: flex-start;
-            padding-top: 25px;
-            padding-left: 15px;
-            clip-path: polygon(0 0, 100% 0, 0 100%);
-            box-sizing: border-box;
-            border-left: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .wheel-sector-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            transform: rotate(-15deg); /* counteract standard offset */
-            width: 80px;
-            pointer-events: none;
-        }
-
-        .wheel-sector-icon {
-            width: 22px;
-            height: 22px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 16px;
+            margin: 20px 0;
         }
 
-        .wheel-sector-label {
-            font-size: 10px;
-            font-weight: 700;
-            color: #ffffff;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
-            text-align: center;
-            line-height: 1.1;
-            word-break: break-word;
-        }
-
-        /* Center Hub */
-        .wheel-center {
-            position: absolute;
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #2A253D, #161320);
-            border: 4px solid var(--accent-primary);
-            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5), inset 0 2px 4px rgba(255,255,255,0.2);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 10;
-        }
-
-        .wheel-center-inner {
-            width: 25px;
-            height: 25px;
-            background: var(--accent-primary);
-            border-radius: 50%;
-            box-shadow: 0 0 10px var(--accent-primary);
-        }
-
-        /* Pointer Marker */
         .pointer {
             position: absolute;
-            top: -15px;
+            top: -10px;
             left: 50%;
             transform: translateX(-50%);
             width: 0;
             height: 0;
             border-left: 12px solid transparent;
             border-right: 12px solid transparent;
-            border-top: 24px solid var(--accent-gold);
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
-            z-index: 11;
+            border-top: 24px solid var(--accent-secondary);
+            z-index: 10;
+            filter: drop-shadow(0 0 5px var(--accent-secondary));
         }
 
-        /* Controls Area */
-        .controls-area {
+        #wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.3), inset 0 0 20px rgba(0,0,0,0.8);
+            border: 4px solid #33214a;
+            overflow: hidden;
+            transition: transform 4s cubic-bezier(0.15, 0.85, 0.35, 1);
+        }
+
+        .sector {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            padding-left: 15px;
+        }
+
+        .sector-content {
+            transform: rotate(-15deg);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+            font-weight: bold;
+            font-size: 11px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+            width: 90px;
+            justify-content: flex-start;
+        }
+
+        .sector-content span {
+            font-size: 14px;
+        }
+
+        .center-cap {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, #2a1642 0%, #0b0c10 100%);
+            border-radius: 50%;
+            border: 4px solid var(--accent-primary);
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+        }
+
+        .center-cap::after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            background: var(--accent-secondary);
+            border-radius: 50%;
+        }
+
+        .controls {
             width: 100%;
             max-width: 400px;
-            margin-top: 40px;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: 16px;
-            z-index: 1;
+            gap: 12px;
+            margin-top: 20px;
         }
 
         .btn {
             width: 100%;
-            padding: 16px 24px;
-            border-radius: 16px;
-            font-size: 16px;
-            font-weight: 700;
+            padding: 16px;
+            border-radius: 12px;
             border: none;
+            font-size: 16px;
+            font-weight: bold;
             cursor: pointer;
-            transition: all 0.2s ease;
-            position: relative;
-            active: scale(0.98);
+            transition: transform 0.1s, opacity 0.2s;
+            text-align: center;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.98);
         }
 
         .btn-spin {
-            background: linear-gradient(135deg, var(--accent-primary), #6A0DAD);
-            color: #FFFFFF;
-            box-shadow: 0 0 20px rgba(157, 78, 221, 0.4);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 0, 127, 0.4);
         }
 
         .btn-spin:disabled {
-            opacity: 0.5;
+            opacity: 0.6;
             cursor: not-allowed;
-            filter: none;
         }
 
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--text-main);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+        .btn-shop {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.15);
         }
 
-        /* Result Display */
-        .result-container {
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+        #result {
+            margin-top: 15px;
             font-size: 16px;
-            font-weight: 600;
-            margin-top: 10px;
-        }
-
-        .result-highlight {
-            color: var(--accent-gold);
-        }
-
-        .result-win {
-            color: var(--accent-green);
-        }
-
-        /* Toast Popup */
-        .toast {
-            position: fixed;
-            bottom: 30px;
-            background: #252136;
-            border-left: 4px solid var(--accent-gold);
-            padding: 14px 20px;
-            border-radius: 0 12px 12px 0;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-            font-size: 14px;
-            font-weight: 600;
-            opacity: 0;
-            transform: translateY(20px);
-            transition: all 0.3s ease;
-            pointer-events: none;
-            z-index: 20;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translateY(0);
+            font-weight: bold;
+            color: var(--accent-secondary);
+            height: 24px;
+            text-align: center;
         }
     </style>
 </head>
 <body>
 
-    <div class="header-stats">
+    <div class="header">
         <div class="balance-container">
-            <svg class="star-icon" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <span class="balance-val" id="balance">5000</span>
+            <div class="star-icon"></div>
+            <span class="balance-amount" id="balance">5000</span>
         </div>
-        <div class="streak-container">
-            День <span class="streak-val">20</span>
-        </div>
+        <div class="day-counter">День 1</div>
     </div>
 
-    <div class="wheel-wrapper">
+    <div class="wheel-container">
         <div class="pointer"></div>
-        <div class="wheel-glow"></div>
-        <div class="wheel-outer">
-            <div class="wheel" id="wheel">
-                <!-- Generated by JS -->
-            </div>
-        </div>
-        <div class="wheel-center"><div class="wheel-center-inner"></div></div>
+        <div id="wheel"></div>
+        <div class="center-cap"></div>
     </div>
 
-    <div class="controls-area">
-        <button class="btn btn-spin" id="spinBtn" onclick="spinWheel()">
-            <span>КРУТИТЬ</span>
-            <span style="font-size: 14px; opacity: 0.8;">(-10 ⭐️)</span>
-        </button>
-        <button class="btn btn-secondary">Магазин призов</button>
-    </div>
+    <div id="result"></div>
 
-    <div class="result-container" id="resultContainer">
-        <!-- Result text -->
+    <div class="controls">
+        <button class="btn btn-spin" id="spin-btn">КРУТИТЬ (-10)</button>
+        <button class="btn btn-shop" id="shop-btn">Магазин призов</button>
     </div>
-
-    <div class="toast" id="toast"></div>
 
     <script>
         const prizes = [
-            { id: 1, label: "Джекпот", icon: "👑", chance: 0.5, value: 500, type: "jackpot" },
-            { id: 2, label: "Пусто", icon: "5, value: 0 },
-            { id: 3, label: "Плюшевый мишка", icon: "🧸", chance: 8, value: 100, type: "item" },
-            { id: 4, label: "Пусто", icon: "❌", chance: 15, value: 0 },
-            { id: 5, label: "Сердце", icon: "❤️", chance: 8, value: 120, type: "item" },
-            { id: 6, label: "Пусто", icon: "❌", chance: 15, value: 0 },
-            { id: 7, label: "Подарок", icon: "🎁", chance: 8, value: 150, type: "item" },
-            { id: 8, label: "Пусто", icon: "❌", chance: 15, value: 0 },
-            { id: 9, label: "Роза", icon: "🌹", chance: 7, value: 90, type: "item" },
-            { id: 10, label: "Пусто", icon: "5, value: 0 },
-            { id: 11, label: "Звезды x2", icon: "⭐", chance: 3, value: 0, type: "multiplier" },
-            { id: 12, label: "Пусто", icon: "❌", chance: 6, value: 0 }
+            { text: '🐻 5 Медведей', weight: 10, color: '#1a1829' },
+            { text: '🌹 50 Роз', weight: 8, color: '#2b1b36' },
+            { text: '🎁 3 ВИП', weight: 5, color: '#1a1829' },
+            { text: '❤️ 10 Сердец', weight: 12, color: '#2b1b36' },
+            { text: '💨 Пусто', weight: 25, color: '#1a1829' },
+            { text: '💎 100 Звезд', weight: 3, color: '#2b1b36' },
+            { text: '🐻 1 Медведь', weight: 20, color: '#1a1829' },
+            { text: '⚡ Буст 2х', weight: 7, color: '#2b1b36' },
+            { text: '💨 Пусто', weight: 30, color: '#1a1829' },
+            { text: '🌹 10 Роз', weight: 15, color: '#2b1b36' },
+            { text: '❤️ 2 Сердца', weight: 18, color: '#1a1829' },
+            { text: '🎁 Премиум', weight: 2, color: '#2b1b36' }
         ];
 
         let balance = 5000;
         let isSpinning = false;
         let currentRotation = 0;
 
-        const wheelElement = document.getElementById('wheel');
-        const balanceElement = document.getElementById('balance');
-        const spinBtn = document.getElementById('spinBtn');
-        const resultContainer = document.getElementById('resultContainer');
-        const toast = document.getElementById('toast');
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spin-btn');
+        const balanceEl = document.getElementById('balance');
+        const resultEl = document.getElementById('result');
 
-        // Render Wheel
-        const totalSectors = prizes.length;
-        const anglePerSector = 360 / totalSectors;
+        function initWheel() {
+            const sectorAngle = 360 / prizes.length;
+            prizes.forEach((prize, index) => {
+                const sector = document.createElement('div');
+                sector.className = 'sector';
+                sector.style.transform = `rotate(${index * sectorAngle}deg) skewY(-${90 - sectorAngle}deg)`;
+                sector.style.backgroundColor = prize.color;
 
-        prizes.forEach((prize, index) => {
-            const sector = document.createElement('div');
-            sector.className = 'wheel-sector';
-            
-            // Alternating colors
-            const bgColor = index % 2 === 0 ? '#1f1b2e' : '#161320';
-            sector.style.backgroundColor = bgColor;
-            
-            // Calculate rotation
-            const rotateAngle = anglePerSector * index;
-            sector.style.transform = `rotate(${rotateAngle}deg) skewY(-${90 - anglePerSector}deg)`;
+                const content = document.createElement('div');
+                content.className = 'sector-content';
+                content.style.transform = `skewY(${90 - sectorAngle}deg) rotate(${sectorAngle / 2}deg)`;
+                content.textContent = prize.text;
 
-            // Content positioning fix
-            const content = document.createElement('div');
-            content.className = 'wheel-sector-content';
-            content.style.transform = `skewY(${90 - anglePerSector}deg) rotate(${anglePerSector / 2}deg)`;
+                sector.appendChild(content);
+                wheel.appendChild(sector);
+            });
+        }
 
-            content.innerHTML = `
-                <div class="wheel-sector-icon">${prize.icon}</div>
-                <div class="wheel-sector-label">${prize.label}</div>
-            `;
+        function calculateWinner() {
+            const totalWeight = prizes.reduce((sum, p) => sum + p.weight, 0);
+            let random = Math.random() * totalWeight;
 
-            sector.appendChild(content);
-            wheelElement.appendChild(sector);
-        });
-
-        function spinWheel() {
-            if (isSpinning) return;
-            if (balance < 10) {
-                showToast("Недостаточно звезд!");
-                return;
+            for (let i = 0; i < prizes.length; i++) {
+                if (random < prizes[i].weight) {
+                    return { index: i, prize: prizes[i] };
+                }
+                random -= prizes[i].weight;
             }
+            return { index: 0, prize: prizes[0] };
+        }
+
+        spinBtn.addEventListener('click', () => {
+            if (isSpinning || balance < 10) return;
 
             isSpinning = true;
             spinBtn.disabled = true;
+            resultEl.textContent = '';
+            
             balance -= 10;
-            updateBalance();
-            resultContainer.innerHTML = 'Крутим...';
+            balanceEl.textContent = balance;
 
-            // Weighted random selection
-            const selectedPrize = getWeightedPrize();
+            const sectorAngle = 360 / prizes.length;
+            const winner = calculateWinner();
             
-            // Calculate random index for landing sector to avoid bias
-            const selectedIndex = prizes.findIndex(p => p.id === selectedPrize.id);
-            const extraSpins = 5; // Full rotations
-            
-            // We want the sector to stop at the top (0 deg).
-            // Since sectors rotate clockwise, we calculate offset.
-            const sectorCenterOffset = anglePerSector / 2;
-            const targetAngle = (selectedIndex * anglePerSector) + sectorCenterOffset;
-            
-            const totalRotation = currentRotation + (360 * extraSpins) + (360 - targetAngle - currentRotation % 360);
-            
-            currentRotation = totalRotation;
-            wheelElement.style.transform = `rotate(${currentRotation}deg)`;
+            // Крутим так, чтобы сектор победителя оказался под указателем (сверху)
+            // Индекс 0 находится справа, поэтому смещаем
+            const targetAngle = (winner.index * sectorAngle) + (sectorAngle / 2);
+            const extraSpins = 5 + Math.floor(Math.random() * 5);
+            const targetRotation = currentRotation + (extraSpins * 360) + (360 - targetAngle);
+
+            currentRotation = targetRotation;
+            wheel.style.transition = 'transform 4s cubic-bezier(0.15, 0.85, 0.35, 1)';
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
 
             setTimeout(() => {
                 isSpinning = false;
                 spinBtn.disabled = false;
-                applyReward(selectedPrize);
-            }, 5000);
-        }
+                resultEl.textContent = `Вы выиграли: ${winner.prize.text}!`;
+            }, 4000);
+        });
 
-        function getWeightedPrize() {
-            const sum = prizes.reduce((acc, item) => acc + item.chance, 0);
-            let rand = Math.random() * sum;
-            
-            for (const prize of prizes) {
-                if (rand < prize.chance) {
-                    return prize;
-                }
-                rand -= prize.chance;
-            }
-            return prizes[0];
-        }
-
-        function applyReward(prize) {
-            if (prize.type === "multiplier") {
-                balance *= 2;
-                resultContainer.innerHTML = `<span class="result-win">Выпало: ${prize.label}! Баланс умножен в 2 раза!</span>`;
-            } else if (prize.value > 0) {
-                balance += prize.value;
-                resultContainer.innerHTML = `<span class="result-win">Выпало: ${prize.label} (+${prize.value} ⭐️)</span>`;
-            } else {
-                resultContainer.innerHTML = `Выпало: <span class="result-highlight">${prize.label}</span>`;
-            }
-            updateBalance();
-        }
-
-        function updateBalance() {
-            balanceElement.innerText = balance;
-        }
-
-        function showToast(text) {
-            toast.innerText = text;
-            toast.classList.add('show');
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3000);
-        }
+        initWheel();
     </script>
 </body>
 </html>

@@ -2,325 +2,78 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Lucky Room</title>
     <style>
-        :root {
-            --bg-color: #0b0c10;
-            --accent-primary: #8a2be2;
-            --accent-secondary: #ff007f;
-            --text-main: #ffffff;
-            --text-muted: #8c939e;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            padding: 20px 20px 40px 20px;
-            overflow-x: hidden;
-            background: linear-gradient(135deg, #0b0c10 0%, #1c152a 50%, #0b0c10 100%);
-        }
-
-        .header {
-            width: 100%;
-            max-width: 400px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            background: rgba(255, 255, 255, 0.05);
-            padding: 12px 16px;
-            border-radius: 16px;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .balance-container {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .star-icon {
-            width: 20px;
-            height: 20px;
-            background: gold;
-            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-        }
-
-        .balance-amount {
-            font-size: 18px;
-            font-weight: bold;
-        }
-
-        .day-counter {
-            font-size: 14px;
-            color: var(--text-muted);
-        }
-
-        .wheel-container {
-            position: relative;
-            width: 320px;
-            height: 320px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 20px 0;
-        }
-
-        .pointer {
-            position: absolute;
-            top: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 12px solid transparent;
-            border-right: 12px solid transparent;
-            border-top: 24px solid var(--accent-secondary);
-            z-index: 10;
-            filter: drop-shadow(0 0 5px var(--accent-secondary));
-        }
-
         #wheel {
-            width: 100%;
-            height: 100%;
+            width: 200px;
+            height: 200px;
             border-radius: 50%;
-            position: relative;
-            box-shadow: 0 0 30px rgba(138, 43, 226, 0.3), inset 0 0 20px rgba(0,0,0,0.8);
-            border: 4px solid #33214a;
-            overflow: hidden;
-            transition: transform 4s cubic-bezier(0.15, 0.85, 0.35, 1);
-        }
-
-        .sector {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 50%;
-            height: 50%;
-            transform-origin: 100% 100%;
-            display: flex;
-            justify-content: flex-start;
-            align-items: center;
-            padding-left: 15px;
-        }
-
-        .sector-content {
-            transform: rotate(-15deg);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: #fff;
-            font-weight: bold;
-            font-size: 11px;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
-            width: 90px;
-            justify-content: flex-start;
-        }
-
-        .sector-content span {
-            font-size: 14px;
-        }
-
-        .center-cap {
-            position: absolute;
-            width: 60px;
-            height: 60px;
-            background: radial-gradient(circle, #2a1642 0%, #0b0c10 100%);
-            border-radius: 50%;
-            border: 4px solid var(--accent-primary);
-            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            border: 5px solid #000;
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 5;
-        }
-
-        .center-cap::after {
-            content: '';
-            width: 20px;
-            height: 20px;
-            background: var(--accent-secondary);
-            border-radius: 50%;
-        }
-
-        .controls {
-            width: 100%;
-            max-width: 400px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-top: 20px;
-        }
-
-        .btn {
-            width: 100%;
-            padding: 16px;
-            border-radius: 12px;
-            border: none;
-            font-size: 16px;
-            font-weight: bold;
             cursor: pointer;
-            transition: transform 0.1s, opacity 0.2s;
-            text-align: center;
-        }
-
-        .btn:active:not(:disabled) {
-            transform: scale(0.98);
-        }
-
-        .btn-spin {
-            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-            color: white;
-            box-shadow: 0 4px 15px rgba(255, 0, 127, 0.4);
-        }
-
-        .btn-spin:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .btn-shop {
-            background: rgba(255, 255, 255, 0.08);
-            color: white;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-        }
-
-        #result {
-            margin-top: 15px;
-            font-size: 16px;
+            user-select: none;
+            font-family: sans-serif;
             font-weight: bold;
-            color: var(--accent-secondary);
-            height: 24px;
-            text-align: center;
         }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <div class="balance-container">
-            <div class="star-icon"></div>
-            <span class="balance-amount" id="balance">5000</span>
-        </div>
-        <div class="day-counter">День 1</div>
-    </div>
-
-    <div class="wheel-container">
-        <div class="pointer"></div>
-        <div id="wheel"></div>
-        <div class="center-cap"></div>
-    </div>
-
-    <div id="result"></div>
-
-    <div class="controls">
-        <button class="btn btn-spin" id="spin-btn">КРУТИТЬ (-10)</button>
-        <button class="btn btn-shop" id="shop-btn">Магазин призов</button>
-    </div>
+    <div id="wheel" onclick="spinWheel()">Крутить</div>
 
     <script>
-        const prizes = [
-            { text: '🐻 5 Медведей', weight: 10, color: '#1a1829' },
-            { text: '🌹 50 Роз', weight: 8, color: '#2b1b36' },
-            { text: '🎁 3 ВИП', weight: 5, color: '#1a1829' },
-            { text: '❤️ 10 Сердец', weight: 12, color: '#2b1b36' },
-            { text: '💨 Пусто', weight: 25, color: '#1a1829' },
-            { text: '💎 100 Звезд', weight: 3, color: '#2b1b36' },
-            { text: '🐻 1 Медведь', weight: 20, color: '#1a1829' },
-            { text: '⚡ Буст 2х', weight: 7, color: '#2b1b36' },
-            { text: '💨 Пусто', weight: 30, color: '#1a1829' },
-            { text: '🌹 10 Роз', weight: 15, color: '#2b1b36' },
-            { text: '❤️ 2 Сердца', weight: 18, color: '#1a1829' },
-            { text: '🎁 Премиум', weight: 2, color: '#2b1b36' }
+        const sectors = [
+            { label: 'Сектор 1', chance: 20 },
+            { label: 'Сектор 2', chance: 20 },
+            { label: 'Сектор 3', chance: 20 },
+            { label: 'Сектор 4', chance: 20 },
+            { label: 'Сектор 5', chance: 20 }
         ];
 
-        let balance = 5000;
         let isSpinning = false;
         let currentRotation = 0;
 
-        const wheel = document.getElementById('wheel');
-        const spinBtn = document.getElementById('spin-btn');
-        const balanceEl = document.getElementById('balance');
-        const resultEl = document.getElementById('result');
-
-        function initWheel() {
-            const sectorAngle = 360 / prizes.length;
-            prizes.forEach((prize, index) => {
-                const sector = document.createElement('div');
-                sector.className = 'sector';
-                sector.style.transform = `rotate(${index * sectorAngle}deg) skewY(-${90 - sectorAngle}deg)`;
-                sector.style.backgroundColor = prize.color;
-
-                const content = document.createElement('div');
-                content.className = 'sector-content';
-                content.style.transform = `skewY(${90 - sectorAngle}deg) rotate(${sectorAngle / 2}deg)`;
-                content.textContent = prize.text;
-
-                sector.appendChild(content);
-                wheel.appendChild(sector);
-            });
-        }
-
-        function calculateWinner() {
-            const totalWeight = prizes.reduce((sum, p) => sum + p.weight, 0);
-            let random = Math.random() * totalWeight;
-
-            for (let i = 0; i < prizes.length; i++) {
-                if (random < prizes[i].weight) {
-                    return { index: i, prize: prizes[i] };
-                }
-                random -= prizes[i].weight;
-            }
-            return { index: 0, prize: prizes[0] };
-        }
-
-        spinBtn.addEventListener('click', () => {
-            if (isSpinning || balance < 10) return;
-
+        function spinWheel() {
+            if (isSpinning) return;
             isSpinning = true;
-            spinBtn.disabled = true;
-            resultEl.textContent = '';
-            
-            balance -= 10;
-            balanceEl.textContent = balance;
 
-            const sectorAngle = 360 / prizes.length;
-            const winner = calculateWinner();
-            
-            // Крутим так, чтобы сектор победителя оказался под указателем (сверху)
-            // Индекс 0 находится справа, поэтому смещаем
-            const targetAngle = (winner.index * sectorAngle) + (sectorAngle / 2);
+            const totalSlices = sectors.length;
+            const sliceAngle = 360 / totalSlices;
+
+            const selectedSectorIndex = selectSectorWeighted(sectors);
+
             const extraSpins = 5 + Math.floor(Math.random() * 5);
-            const targetRotation = currentRotation + (extraSpins * 360) + (360 - targetAngle);
+            const targetAngle = currentRotation + extraSpins * 360 + (selectedSectorIndex * sliceAngle);
 
-            currentRotation = targetRotation;
-            wheel.style.transition = 'transform 4s cubic-bezier(0.15, 0.85, 0.35, 1)';
-            wheel.style.transform = `rotate(${currentRotation}deg)`;
+            currentRotation = targetAngle;
+
+            const wheelElement = document.getElementById('wheel');
+            if (wheelElement) {
+                wheelElement.style.transition = 'transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
+                wheelElement.style.transform = `rotate(${currentRotation}deg)`;
+            }
 
             setTimeout(() => {
                 isSpinning = false;
-                spinBtn.disabled = false;
-                resultEl.textContent = `Вы выиграли: ${winner.prize.text}!`;
+                const resultSector = sectors[selectedSectorIndex];
+                console.log('Выпал сектор:', resultSector.label);
             }, 4000);
-        });
+        }
 
-        initWheel();
+        function selectSectorWeighted(sectors) {
+            const totalWeight = sectors.reduce((sum, s) => sum + s.chance, 0);
+            let random = Math.random() * totalWeight;
+
+            for (let i = 0; i < sectors.length; i++) {
+                if (random < sectors[i].chance) {
+                    return i;
+                }
+                random -= sectors[i].chance;
+            }
+            return 0;
+        }
     </script>
 </body>
 </html>

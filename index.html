@@ -1,0 +1,92 @@
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lucky Room</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-top: #1d1036;
+      --bg-bottom: #0c0619;
+      --card-start: #2e1b54;
+      --gold: #ffe27a;
+    }
+    body {
+      font-family: sans-serif;
+      background: radial-gradient(circle at 50% 10%, #31175c, var(--bg-bottom));
+      color: #fff;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+    }
+    .topbar {
+      background: rgba(34, 19, 64, 0.9);
+      border: 1px solid rgba(173, 122, 255, 0.3);
+      padding: 12px 16px;
+      border-radius: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .brand { font-weight: bold; font-size: 18px; }
+    .brand span { color: #c67eff; }
+    .stars {
+      background: #110922;
+      border: 1px solid rgba(255, 214, 89, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: var(--gold);
+      font-weight: bold;
+    }
+    .panel {
+      background: linear-gradient(155deg, var(--card-start), #190e30);
+      border: 1px solid rgba(173, 122, 255, 0.28);
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+    }
+    h2 { margin-top: 0; font-size: 18px; }
+    .btn {
+      background: linear-gradient(180deg, var(--gold), #e08b10);
+      border: none;
+      padding: 14px 20px;
+      border-radius: 14px;
+      color: #291300;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">Lucky <span>Room</span></div>
+      <div class="stars">⭐️ <span id="balance">5000</span></div>
+    </header>
+
+    <div class="panel">
+      <h2>Колесо удачи</h2>
+      <button class="btn" onclick="spin()">Крутить</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    function spin() {
+      alert('Крутим!');
+    }
+  </script>
+</body>
+</html>

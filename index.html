@@ -1,120 +1,292 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<title>Lucky Room</title>
-<style>
-  :root {
-    --accent: #ffcc00;
-  }
-  body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    margin: 0;
-    background: #111;
-    color: #fff;
-    font-family: sans-serif;
-  }
-  #wheel-container {
-    position: relative;
-    width: 300px;
-    height: 300px;
-  }
-  #wheel {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    border: 5px solid #333;
-    position: relative;
-    overflow: hidden;
-    transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
-    background: conic-gradient(
-      #ff5722 0deg 30deg, #ffeb3b 30deg 60deg, #4caf50 60deg 90deg,
-      #03a9f4 90deg 120deg, #e91e63 120deg 150deg, #9c27b0 150deg 180deg,
-      #ff5722 180deg 210deg, #ffeb3b 210deg 240deg, #4caf50 240deg 270deg,
-      #03a9f4 270deg 300deg, #e91e63 300deg 330deg, #9c27b0 330deg 360deg
-    );
-  }
-  .pin {
-    position: absolute;
-    top: -10px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 0;
-    height: 0;
-    border-left: 10px solid transparent;
-    border-right: 10px solid transparent;
-    border-top: 20px solid #fff;
-    z-index: 10;
-  }
-  button {
-    margin-top: 30px;
-    padding: 15px 30px;
-    font-size: 18px;
-    background: var(--accent);
-    border: none;
-    border-radius: 10px;
-    color: #000;
-    font-weight: bold;
-    cursor: pointer;
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lucky Room Wheel</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: #0d0e15;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .balance-container {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            z-index: 10;
+        }
+
+        .balance-stars {
+            color: #ff9900;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .wheel-wrapper {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wheel-border {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid #3d2c8d;
+            box-shadow: 0 0 30px rgba(124, 77, 255, 0.3), inset 0 0 20px rgba(124, 77, 255, 0.2);
+            animation: pulse 2s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 20px rgba(124, 77, 255, 0.2), inset 0 0 10px rgba(124, 77, 255, 0.1); }
+            100% { box-shadow: 0 0 40px rgba(124, 77, 255, 0.5), inset 0 0 20px rgba(124, 77, 255, 0.3); }
+        }
+
+        #wheel {
+            width: 290px;
+            height: 290px;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            transition: transform 6s cubic-bezier(0.15, 0, 0.15, 1);
+            border: 6px solid #fff;
+        }
+
+        .sector {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            display: flex;
+            align-items: center;
+            padding-left: 20px;
+        }
+
+        .sector-content {
+            transform: rotate(-15deg);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+            width: 80px;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 34px;
+            background: #ffaa00;
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            z-index: 5;
+            filter: drop-shadow(0 0 8px rgba(255, 170, 0, 0.8));
+        }
+
+        .center-cap {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle, #fff, #b3b3b3);
+            border-radius: 50%;
+            border: 4px solid #1a1a2e;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        }
+
+        .spin-btn {
+            margin-top: 50px;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #7c4dff, #512da8);
+            color: white;
+            border: none;
+            border-radius: 999px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(124, 77, 255, 0.4);
+            transition: transform 0.1s, box-shadow 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .spin-btn:active {
+            transform: scale(0.96);
+            box-shadow: 0 0 10px rgba(124, 77, 255, 0.4);
+        }
+
+        .spin-btn:disabled {
+            background: #4a4a5a;
+            box-shadow: none;
+            cursor: not-allowed;
+            color: #8a8a9a;
+        }
+
+        #result {
+            margin-top: 25px;
+            font-size: 1.25rem;
+            font-weight: bold;
+            height: 30px;
+            text-align: center;
+            color: #00e676;
+            text-shadow: 0 0 10px rgba(0, 230, 118, 0.5);
+        }
+    </style>
 </head>
 <body>
 
-<div id="wheel-container">
-  <div class="pin"></div>
-  <div id="wheel"></div>
-</div>
-<button id="spin-btn">Крутить</button>
+    <div class="balance-container">
+        <span>Баланс:</span>
+        <span class="balance-stars" id="balance">5000</span>
+    </div>
 
-<script>
-  const sectors = [
-    { name: 'Мишка', weight: 5 },
-    { name: 'Пусто', weight: 20 },
-    { name: 'Роза', weight: 15 },
-    { name: 'Пусто', weight: 20 },
-    { name: 'Подарок', weight: 8 },
-    { name: 'Пусто', weight: 15 },
-    { name: 'Сердечко', weight: 10 },
-    { name: 'Пусто', weight: 20 },
-    { name: 'Роза', weight: 15 },
-    { name: 'Мишка', weight: 5 },
-    { name: 'Подарок', weight: 8 },
-    { name: 'Сердечко', weight: 10 }
-  ];
+    <div class="wheel-wrapper">
+        <div class="wheel-border"></div>
+        <div class="pointer"></div>
+        <div id="wheel"></div>
+        <div class="center-cap" onclick="spin()"></div>
+    </div>
 
-  let currentRotation = 0;
+    <button class="spin-btn" id="spinBtn" onclick="spin()">Крутить</button>
+    <div id="result"></div>
 
-  document.getElementById('spin-btn').addEventListener('click', () => {
-    const totalWeight = sectors.reduce((sum, s) => sum + s.weight, 0);
-    let randomNum = Math.random() * totalWeight;
-    let selectedIndex = 0;
+    <script>
+        const prizes = [
+            { name: "Пусто", icon: "•", color: "#1a1a2e", weight: 30 },
+            { name: "Медведь", icon: "🧸", color: "#2d1a4e", weight: 4 },
+            { name: "Пусто", icon: "•", color: "#1a1a2e", weight: 30 },
+            { name: "Роза", icon: "🌹", color: "#451a4e", weight: 8 },
+            { name: "Пусто", icon: "•", color: "#1a1a2e", weight: 30 },
+            { name: "Подарок", icon: "🎁", color: "#1a364e", weight: 5 },
+            { name: "Пусто", icon: "•", color: "#1a1a2e", weight: 30 },
+            { name: "Сердце", icon: "❤️", color: "#4e1a1a", weight: 6 },
+            { name: "Пусто", icon: "•", color: "#1a1a2e", weight: 30 },
+            { name: "Звезды x2", icon: "⭐", color: "#3d1a4e", weight: 3 },
+            { name: "Пусто", icon: "•", color: "#1a1a2e", weight: 30 },
+            { name: "Джекпот", icon: "👑", color: "#4e3b1a", weight: 1 }
+        ];
 
-    for (let i = 0; i < sectors.length; i++) {
-      if (randomNum < sectors[i].weight) {
-        selectedIndex = i;
-        break;
-      }
-      randomNum -= sectors[i].weight;
-    }
+        const totalSectors = prizes.length;
+        const sectorAngle = 360 / totalSectors;
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spinBtn');
+        const resultDiv = document.getElementById('result');
+        const balanceDiv = document.getElementById('balance');
 
-    const sectorAngle = 360 / sectors.length;
-    const targetAngle = selectedIndex * sectorAngle;
-    
-    currentRotation += 360 * 5 + (360 - targetAngle - sectorAngle / 2);
-    
-    const wheel = document.getElementById('wheel');
-    wheel.style.transform = `rotate(${currentRotation}deg)`;
+        let balance = 5000;
+        let isSpinning = false;
+        let rotation = 0;
 
-    setTimeout(() => {
-      alert(`Выпало: ${sectors[selectedIndex].name}`);
-    }, 4000);
-  });
-</script>
+        function createWheel() {
+            prizes.forEach((prize, index) => {
+                const sector = document.createElement('div');
+                sector.className = 'sector';
+                sector.style.backgroundColor = prize.color;
+                sector.style.transform = `rotate(${index * sectorAngle}deg) skewY(-${90 - sectorAngle}deg)`;
 
+                const content = document.createElement('div');
+                content.className = 'sector-content';
+                content.style.transform = `skewY(${90 - sectorAngle}deg) rotate(${sectorAngle / 2}deg)`;
+                content.innerHTML = `<span>${prize.icon}</span><span>${prize.name}</span>`;
+
+                sector.appendChild(content);
+                wheel.appendChild(sector);
+            });
+        }
+
+        function getWeightedPrize() {
+            const totalWeight = prizes.reduce((sum, p) => sum + p.weight, 0);
+            let random = Math.random() * totalWeight;
+
+            for (let i = 0; i < prizes.length; i++) {
+                if (random < prizes[i].weight) {
+                    return { prize: prizes[i], index: i };
+                }
+                random -= prizes[i].weight;
+            }
+            return { prize: prizes[0], index: 0 };
+        }
+
+        function spin() {
+            if (isSpinning) return;
+
+            if (balance < 0) { // Здесь можно настроить стоимость спина
+                resultDiv.innerText = "Недостаточно звезд!";
+                return;
+            }
+
+            isSpinning = true;
+            spinBtn.disabled = true;
+            resultDiv.innerText = "";
+
+            const selected = getWeightedPrize();
+            
+            // Расчет угла так, чтобы сектор остановился ровно под стрелкой (вверху)
+            // Призы идут по часовой стрелке, стрелка сверху (0 градусов)
+            const targetIndex = selected.index;
+            const extraSpins = 5 + Math.floor(Math.random() * 5); // 5-9 полных оборотов
+            
+            // Смещение для центрирования сектора
+            const offset = sectorAngle / 2;
+            const targetAngle = extraSpins * 360 + (targetIndex * sectorAngle) + offset;
+            
+            rotation += targetAngle;
+            wheel.style.transition = 'transform 6s cubic-bezier(0.15, 0, 0.15, 1)';
+            wheel.style.transform = `rotate(${rotation}deg)`;
+
+            setTimeout(() => {
+                isSpinning = false;
+                spinBtn.disabled = false;
+                resultDiv.innerText = `Выпало: ${selected.prize.icon} ${selected.prize.name}`;
+
+                // Логика начисления
+                if (selected.prize.name === "Джекпот") balance += 1000;
+                else if (selected.prize.name === "Звезды x2") balance += 500;
+                else if (selected.prize.name !== "Пусто") balance += 100;
+
+                balanceDiv.innerText = balance;
+            }, 6000);
+        }
+
+        createWheel();
+    </script>
 </body>
 </html>
